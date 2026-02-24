@@ -1,0 +1,23 @@
+services:
+  tinyproxy:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tinyproxy
+    ports:
+      - "${PROXY_PORT:-8888}:8888"
+    volumes:
+      - ./tinyproxy.conf:/etc/tinyproxy/tinyproxy.conf:ro
+    networks:
+      - proxy-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8888"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+networks:
+  proxy-network:
+    driver: bridge
